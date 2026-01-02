@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Karazon Lab 1-5</title>
+</head>
+<body>
+    <h1>Karazon eCommerce Lab</h1>
+    <h2>Press Cmd + Option + C to see your Invoice.</h2>
+    <button onclick="location.reload()">Run Again</button>
+
+    <script>
+
+        // LAB 1: Adding Items to the Cart
+        let cart = [];
+        let grandTotal = 0;
+        let addMore = true;
+
+        while (addMore) {
+            let itemCode = prompt("Enter Item Code (e.g., A101):");
+            let description = prompt("Enter Description:");
+            let quantity = Number.parseFloat(prompt("Enter Quantity:"));
+            let pricePerUnit = Number.parseFloat(prompt("Enter Price Per Unit:"));
+
+            let totalPrice = quantity * pricePerUnit;
+
+            // Pushing item to the cart
+            cart.push({
+                itemCode,
+                description,
+                quantity,
+                pricePerUnit,
+                totalPrice
+            });
+
+            addMore = confirm("Do you want to add another item?");
+        }
+
+        // Calculating Grand Total
+        grandTotal = cart.reduce((sum, item) => sum + item.totalPrice, 0);
+        console.log("Cart Items:", cart);
+        console.log("Grand Total:", grandTotal);
+
+
+        // LAB 2: Applying Membership Discount 
+        let discountRate = 0;
+        let isMember = confirm("Do you have a membership?"); 
+
+        if (isMember) {
+            let type = prompt("Enter Membership Type (Silver/Gold/Platinum):").toLowerCase();
+            
+            // Assigning rate based on type 
+            if (type === "silver") discountRate = 0.05;
+            else if (type === "gold") discountRate = 0.1;
+            else if (type === "platinum") discountRate = 0.15;
+        }
+
+        let discountAmount = grandTotal * discountRate;
+        let totalAfterDiscount = grandTotal - discountAmount; 
+
+        console.log(`Discount Applied: ${discountAmount}`);
+        console.log(`Total after Discount: ${totalAfterDiscount}`);
+
+
+        //LAB 3: Adding GST and Platform Fee
+        const gstRate = 0.18;        
+        const platformFeeRate = 0.002; 
+
+        let gstAmount = totalAfterDiscount * gstRate;
+        let platformFee = totalAfterDiscount * platformFeeRate;
+
+        // Adding tax and fees to discounted total 
+        let totalWithTax = totalAfterDiscount + gstAmount + platformFee;
+
+        console.log(`GST: ${gstAmount}`);
+        console.log(`Platform Fee: ${platformFee}`);
+        console.log(`Total with Tax: ${totalWithTax}`);
+
+
+        // LAB 4: Apply Payment Mode Charges 
+        let paymentMode = prompt("Enter Payment Mode (Card/UPI/Cash):");
+        let surcharge = 0;
+        let convenienceFee = 0;
+
+        // Apply specific logic for Card vs Others 
+        if (paymentMode.toLowerCase() === "card" && totalWithTax < 1000) {
+            surcharge = totalWithTax * 0.025;
+        } else if (paymentMode.toLowerCase() !== "card") {
+            convenienceFee = totalWithTax * 0.01;
+        }
+
+        let finalTotalBeforeInvoice = totalWithTax + surcharge + convenienceFee; 
+
+        console.log(`Surcharge: ${surcharge}`);
+        console.log(`Convenience Fee: ${convenienceFee}`);
+        console.log(`Final Payable Amount: ${finalTotalBeforeInvoice}`);
+
+
+        // LAB 5: Generate Final Invoice 
+        let invoiceDate = new Date(); 
+        let invoiceNumber = "INV-" + Math.floor(Math.random() * 10000);
+
+        console.log("\n--- KARAZON INVOICE ---");
+        console.log(`Invoice No: ${invoiceNumber}`);
+        console.log(`Date: ${invoiceDate.toLocaleString()}`);
+        console.log("-----------------------------------------");
+        console.log("Item Details:");
+
+        // Display formatted item list
+        cart.forEach(item => {
+            console.log(`${item.itemCode} | ${item.description} | Qty: ${item.quantity} | Total: ${item.totalPrice}`);
+        });
+
+        console.log("-----------------------------------------");
+        console.log(`Subtotal:          ${grandTotal.toFixed(2)}`);
+        console.log(`Discount:         -${discountAmount.toFixed(2)}`);
+        console.log(`GST (18%):        +${gstAmount.toFixed(2)}`);
+        console.log(`Platform Fee:     +${platformFee.toFixed(2)}`);
+        console.log(`Surcharge/Conv:   +${(surcharge + convenienceFee).toFixed(2)}`);
+        console.log("-----------------------------------------");
+        console.log(`FINAL PAYABLE:     ${finalTotalBeforeInvoice.toFixed(2)}`);
+        console.log("-----------------------------------------");
+
+        console.log("Payment Successful. Invoice Generated.");
+    </script>
+</body>
+</html>

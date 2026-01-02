@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | Personal Learning Dashboard</title>
+</head>
+<body>
+
+    <nav>
+        <ul>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="profile.html">My Profile</a></li>
+            <li><a href="gallery.html">Gallery</a></li>
+            <li><a href="index.html">Logout</a></li>
+        </ul>
+    </nav>
+
+    <header>
+        <h1>My Profile</h1>
+    </header>
+
+    <main>
+        
+        <section id="profile-display">
+            <img src="assets/images/profilePic.jpeg" alt="User Profile Picture" width="150">
+            
+            <h2>Student Name</h2>
+            <p><strong>Bio:</strong> Enthusiastic learner specializing in UI Engineering.</p>
+            <p><strong>Education:</strong> B.E. in Computer Science</p>
+            
+            <h3>Skills</h3>
+            <ul>
+                <li>HTML5</li>
+                <li>CSS3</li>
+                <li>JavaScript</li>
+            </ul>
+
+            <p>
+                <strong>GitHub:</strong> 
+                <a href="https://github.com" target="_blank">github.com/student</a>
+            </p>
+        </section>
+
+        <hr> <section id="profile-edit">
+            <h3>Edit Profile</h3>
+            
+            <form action="#" method="POST" enctype="multipart/form-data">
+                
+                <div>
+                    <label for="fullname">Full Name:</label>
+                    <input type="text" id="fullname" name="fullname" value="Student Name">
+                </div>
+
+                <div>
+                    <label for="education">Education:</label>
+                    <input type="text" id="education" name="education" value="B.E. in Computer Science">
+                </div>
+
+                <div>
+                    <label for="bio">Short Bio:</label>
+                    <textarea id="bio" name="bio" rows="4" cols="50">Enthusiastic learner...</textarea>
+                </div>
+
+                <div>
+                    <label for="skills">Skills (comma separated):</label>
+                    <input type="text" id="skills" name="skills" value="HTML5, CSS3, JavaScript">
+                </div>
+                
+                <div>
+                    <label for="avatar">Upload Profile Picture:</label>
+                    <input type="file" id="avatar" name="avatar" accept="image/png, image/jpeg">
+                </div>
+
+                <button type="submit">Save Changes</button>
+            </form>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>&copy; 2026 SkillAssure Labs</p>
+    </footer>
+
+</body>
+</html>

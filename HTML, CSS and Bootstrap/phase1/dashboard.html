@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | My Learning</title>
+</head>
+<body>
+
+    <nav>
+        <ul>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="profile.html">My Profile</a></li>
+            <li><a href="gallery.html">Gallery</a></li>
+            <li><a href="index.html">Logout</a></li>
+        </ul>
+    </nav>
+
+    <header>
+        <h1>Welcome, Student!</h1>
+    </header>
+
+    <main>
+        
+        <section id="progress-tracker">
+            <h2>Your Progress</h2>
+            
+            <label for="course-progress">Total Completion:</label>
+            <progress id="course-progress" value="0" max="100">0%</progress> 
+            
+            <span id="progress-text">0%</span>
+        </section>
+
+        <section id="topics-explorer">
+            <h2>Course Modules</h2>
+
+            <article class="module">
+                <h3>Module 1: Web Fundamentals</h3>
+                
+                <details open>
+                    <summary>Unit 1: HTML5 Structure</summary>
+                    <ul class="topic-list">
+                        <li>
+                            <input type="checkbox" class="topic-check" onclick="updateProgress()" onKeyDown="handleKeyPress(event)">
+                            Topic 1.1: Semantic Tags
+                        </li>
+                        <li>
+                            <input type="checkbox" class="topic-check" onclick="updateProgress()" onKeyDown="handleKeyPress(event)">
+                            Topic 1.2: Forms and Inputs
+                        </li>
+                    </ul>
+                </details>
+
+                <details>
+                    <summary>Unit 2: CSS Styling</summary>
+                    <ul class="topic-list">
+                        <li>
+                            <input type="checkbox" class="topic-check" onclick="updateProgress()" onKeyDown="handleKeyPress(event)">
+                            Topic 2.1: Selectors
+                        </li>
+                        <li>
+                            <input type="checkbox" class="topic-check" onclick="updateProgress()" onKeyDown="handleKeyPress(event)">
+                            Topic 2.2: Box Model
+                        </li>
+                    </ul>
+                </details>
+            </article>
+
+            <article class="module">
+                <h3>Module 2: UI Engineering</h3>
+                <details>
+                    <summary>Unit 1: Responsive Design</summary>
+                    <ul class="topic-list">
+                        <li>
+                            <input type="checkbox" class="topic-check" onclick="updateProgress()" onKeyDown="handleKeyPress(event)">
+                            Topic 1.1: Media Queries
+                        </li>
+                        <li>
+                            <input type="checkbox" class="topic-check" onclick="updateProgress()" onKeyDown="handleKeyPress(event)">
+                            Topic 1.2: Flexbox
+                        </li>
+                    </ul>
+                </details>
+            </article>
+
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 SkillAssure Labs</p>
+    </footer>
+
+    <script>
+        function handleKeyPress(event) {
+            if (event.key === ' ' || event.key === 'Enter') {
+                event.preventDefault();
+                event.target.checked = !event.target.checked;
+                updateProgress();
+            }
+        }
+
+        function updateProgress() {
+            // 1. Get all checkboxes with the class 'topic-check'
+            const checkboxes = document.querySelectorAll('.topic-check');
+            
+            // 2. Get all checkboxes that are currently CHECKED
+            const checkedBoxes = document.querySelectorAll('.topic-check:checked');
+            
+            // 3. Calculate percentage: (Checked / Total) * 100
+            const total = checkboxes.length;
+            const completed = checkedBoxes.length;
+            const percentage = (completed / total) * 100;
+            
+            // 4. Update the HTML elements
+            const progressBar = document.getElementById('course-progress');
+            const progressText = document.getElementById('progress-text');
+            
+            progressBar.value = percentage;       // Updates the bar visual
+            progressText.innerText = Math.round(percentage) + "%"; // Updates the text
+        }
+    </script>
+
+</body>
+</html>

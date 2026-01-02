@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Karazon: Labs 6-9</title>
+</head>
+<body>
+    <h1>Karazon Phase 2: Labs 6-9</h1>
+    <p>Open the Console (F12) to interact.</p>
+    <button onclick="localStorage.clear(); location.reload();">Clear Saved Data & Restart</button>
+
+    <script>
+        // LAB 9: Custom Error Class 
+        class ValidationError extends Error {
+            constructor(message) {
+                super(message);
+                this.name = "ValidationError";
+            }
+        }
+
+        async function startCheckout() {
+            let cart = [];
+            
+            // LAB 7: Saving & Retrieving Cart Data 
+            // Check if previous data exists
+            if (localStorage.getItem("karazonCart")) {
+                let resume = confirm("Found a saved cart from a previous session. Do you want to resume?");
+                if (resume) {
+                    cart = JSON.parse(localStorage.getItem("karazonCart"));
+                    console.log("Restored Cart:", cart);
+                } else {
+                    localStorage.removeItem("karazonCart"); // Start fresh
+                }
+            }
+
+            // LAB 1 & 9: Add Items with Error Handling
+            // Only ask for items if the cart is empty (or user wants to add more)
+            let addMore = true;
+            if (cart.length > 0) addMore = confirm("Do you want to add more items to your existing cart?");
+
+            while (addMore) {
+                try {
+                    let itemCode = prompt("Enter Item Code:");
+                    if (!itemCode) throw new ValidationError("Item Code cannot be empty.");
+
+                    let description = prompt("Enter Description:");
+                    
+                    let quantityInput = prompt("Enter Quantity:");
+                    let quantity = Number.parseFloat(quantityInput);
+                    if (Number.isNaN(quantity) || quantity <= 0) throw new ValidationError("Quantity must be a positive number.");
+
+                    let priceInput = prompt("Enter Price Per Unit:");
+                    let pricePerUnit = Number.parseFloat(priceInput);
+                    if (Number.isNaN(pricePerUnit) || pricePerUnit <= 0) throw new ValidationError("Price must be a positive number.");
+
+                    let totalPrice = quantity * pricePerUnit;
+
+                    cart.push({ itemCode, description, quantity, pricePerUnit, totalPrice });
+                    
+                    // Save to LocalStorage immediately after adding
+                    localStorage.setItem("karazonCart", JSON.stringify(cart)); 
+
+                    addMore = confirm("Do you want to add another item?");
+
+                } catch (error) {
+                    // LAB 9: Catch & Log Errors 
+                    console.error(`Error: ${error.message}`);
+                    alert(`Invalid Input: ${error.message} Please try again.`);
+                }
+            }
+
+            // If cart is empty after loop, stop.
+            if (cart.length === 0) {
+                console.log("Cart is empty. Exiting.");
+                return;
+            }
+
+            let grandTotal = cart.reduce((sum, item) => sum + item.totalPrice, 0);
+
+            let discountRate = 0;
+            if (confirm("Do you have a membership?")) {
+                let type = prompt("Enter Membership Type (Silver/Gold/Platinum):").toLowerCase();
+                if (type === "silver") discountRate = 0.05;
+                else if (type === "gold") discountRate = 0.10;
+                else if (type === "platinum") discountRate = 0.15;
+            }
+            let discountAmount = grandTotal * discountRate;
+            let discountedTotal = grandTotal - discountAmount;
+
+            const gstRate = 0.18;
+            const platformFeeRate = 0.002;
+            let gstAmount = discountedTotal * gstRate;
+            let platformFee = discountedTotal * platformFeeRate;
+            let totalWithTax = discountedTotal + gstAmount + platformFee;
+
+            let paymentMode = prompt("Enter Payment Mode (Card/UPI/Cash):") || "Cash";
+            let surcharge = 0;
+            let convenienceFee = 0;
+            if (paymentMode.toLowerCase() === "card" && totalWithTax < 1000) {
+                surcharge = totalWithTax * 0.025;
+            } else if (paymentMode.toLowerCase() !== "card") {
+                convenienceFee = totalWithTax * 0.01;
+            }
+            let finalTotal = totalWithTax + surcharge + convenienceFee;
+
+            // LAB 8: Email Validation
+            let email = "";
+            let validEmail = false;
+            while (!validEmail) {
+                try {
+                    email = prompt("Enter your email address (must be @karunya.edu):");
+                    // Regex pattern for validation
+                    let emailPattern = /^[a-zA-Z0-9._%+-]+@karunya\.edu$/;
+                    
+                    if (!emailPattern.test(email)) {
+                        throw new ValidationError("Email must be a valid @karunya.edu address.");
+                    }
+                    validEmail = true;
+                } catch (e) {
+                    alert(e.message);
+                }
+            }
+
+            let invoiceDate = new Date();
+            let invoiceNumber = "INV-" + Math.floor(Math.random() * 100000);
+
+            let invoiceData = {
+                invoiceNumber,
+                invoiceDate,
+                customerEmail: email,
+                cartItems: cart,
+                financials: {
+                    subtotal: grandTotal,
+                    discount: discountAmount,
+                    gst: gstAmount,
+                    platformFee: platformFee,
+                    finalAmount: finalTotal
+                }
+            };
+
+            // Lab 6: Simulate Email & Save JSON
+            console.clear();
+            console.log(`Sending invoice to ${email}...`); 
+            console.log("Email Sent Successfully.");
+            
+            // Lab 6: JSON Stringify
+            console.log("Invoice JSON Data:", JSON.stringify(invoiceData, null, 2)); // [cite: 105]
+
+            // Lab 7: Save finalized invoice to local storage
+            localStorage.setItem("lastInvoice", JSON.stringify(invoiceData)); // [cite: 111]
+
+            // Display Final Invoice
+            console.log("\n--- FINAL INVOICE ---");
+            console.log(`Invoice: ${invoiceNumber} | Date: ${invoiceDate.toLocaleString()}`);
+            console.log("-------------------------------------");
+            cart.forEach(item => {
+                console.log(`${item.itemCode} - ${item.description}: ${item.totalPrice.toFixed(2)}`);
+            });
+            console.log("-------------------------------------");
+            console.log(`Final Payable: ${finalTotal.toFixed(2)}`);
+            console.log("-------------------------------------");
+            alert("Checkout Complete! Check Console for details.");
+        }
+
+        // Run the system
+        startCheckout();
+    </script>
+</body>
+</html>
